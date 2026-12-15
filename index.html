@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<script>/* VERSÃO DE TESTE: separa os dados guardados no aparelho dos da versão de trabalho */
+(function(){var P='T_',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=S.key;
+S.getItem=function(x){return g.call(this,P+x)};S.setItem=function(x,v){return s.call(this,P+x,v)};S.removeItem=function(x){return r.call(this,P+x)};
+S.clear=function(){for(var i=this.length-1;i>=0;i--){var n=k.call(this,i);if(n&&n.indexOf(P)===0)r.call(this,n)}};
+if(window.indexedDB){var o=indexedDB.open.bind(indexedDB),d=indexedDB.deleteDatabase.bind(indexedDB);
+indexedDB.open=function(n,v){return v===undefined?o(P+n):o(P+n,v)};indexedDB.deleteDatabase=function(n){return d(P+n)}}
+document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.className='faixa-teste';b.textContent='VERSÃO DE TESTE — dados fictícios';document.body.appendChild(b);document.title='[TESTE] '+document.title})})();
+</script>
+<style>.faixa-teste{position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#f57c00;color:#fff;font:800 12px/22px system-ui,Arial,sans-serif;
+text-align:center;letter-spacing:1px;pointer-events:none;padding-bottom:env(safe-area-inset-bottom)}body{padding-bottom:24px}</style>
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a3c6e">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TURNO">
+<title>TURNO</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root{--azul:#1a3c6e;--azul2:#24508f;--escuro:#0e2242;--fundo:#f2f4f7;--texto:#1d2330;--cinza:#5f6675;--linha:#dde1e8;--perigo:#d93025;--laranja:#f0a020}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--texto);font-size:16px}
+  body{background:linear-gradient(160deg,var(--azul),var(--escuro)) fixed;min-height:100vh;min-height:100dvh}
+  button,input{font:inherit}
+  button{cursor:pointer}
+
+  /* ---------- login ---------- */
+  #ecra-login{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .login-caixa{background:#fff;border-radius:16px;padding:26px 24px 22px;width:100%;max-width:380px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+  .marca{display:flex;flex-direction:column;align-items:center;margin-bottom:16px}
+  .marca img{width:96px;height:96px}
+  .marca h1{margin:8px 0 0;font-size:1.9rem;letter-spacing:.18em;color:var(--azul)}
+  .sub{margin:4px 0 0;color:var(--cinza);font-size:.9rem;text-align:center}
+  .campo{display:block;margin:12px 0;font-weight:600;font-size:.9rem}
+  .campo input{display:block;width:100%;margin-top:5px;padding:11px 12px;border:1px solid #c5cbd5;border-radius:8px;font-weight:400;background:#fff}
+  .campo input:focus{outline:2px solid var(--azul2);border-color:transparent}
+  .btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 16px;border:0;border-radius:8px;background:var(--azul);color:#fff;font-weight:700}
+  .btn:hover{background:var(--azul2)}
+  .btn:disabled{opacity:.6;cursor:default}
+  .largo{width:100%;margin-top:6px}
+  .ligacao{display:block;margin:10px auto 0;background:none;border:0;color:var(--azul2);padding:6px 0;text-decoration:underline;font-size:.9rem}
+  .info{background:#eef3fb;border-radius:8px;padding:10px 12px;font-size:.88rem;color:#24324d;margin-bottom:6px}
+  .dica{font-size:.8rem;color:var(--cinza);margin:0 0 8px}
+  .msg{min-height:1.2em;margin:12px 0 0;font-size:.9rem;text-align:center}
+  .msg.erro{color:var(--perigo)}
+  .msg.ok{color:#1e8e3e}
+
+  /* ---------- menu ---------- */
+  #ecra-menu{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+  .topo{display:flex;align-items:center;gap:10px;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));color:#fff}
+  .topo img{width:40px;height:40px}
+  .topo .nome{font-size:1.35rem;font-weight:800;letter-spacing:.16em;flex:1}
+  .utilizador{display:flex;align-items:center;gap:8px;font-size:.9rem}
+  .selo{background:#fff;color:var(--azul);border-radius:20px;padding:2px 8px;font-size:.75rem;font-weight:700}
+  .btn-topo{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:7px;padding:7px 12px;font-weight:600}
+  .btn-topo:hover{background:rgba(255,255,255,.25)}
+  main{flex:1;width:100%;max-width:880px;margin:0 auto;padding:10px 16px 24px}
+  .ola{color:#dbe5f5;margin:6px 2px 16px;font-size:.95rem}
+  .grelha{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+  .mod{display:flex;align-items:center;gap:14px;background:#fff;border-radius:14px;padding:18px 16px;text-decoration:none;color:var(--texto);
+       box-shadow:0 4px 16px rgba(0,0,0,.25);border-left:7px solid var(--c);transition:transform .08s}
+  .mod:active{transform:scale(.98)}
+  .mod:hover{box-shadow:0 6px 20px rgba(0,0,0,.35)}
+  .mod .ic{flex-shrink:0;width:52px;height:52px;border-radius:12px;background:var(--c);display:grid;place-items:center}
+  .mod .ic svg{width:30px;height:30px;fill:#fff}
+  .mod b{display:block;font-size:1.08rem}
+  .mod span{display:block;font-size:.85rem;color:var(--cinza);margin-top:3px}
+  .rede{margin:14px 2px 0;color:#ffd9a0;font-size:.85rem}
+  #eu-num{white-space:nowrap}
+  @media (max-width:420px){.topo .nome{font-size:1.1rem;letter-spacing:.1em}.topo img{width:34px;height:34px}}
+  .rodape{text-align:right;color:#aebbd3;font-size:.75rem;padding:12px 16px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  .carregar{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.4)}
+  .carregar::after{content:"";width:44px;height:44px;border:4px solid #fff;border-top-color:var(--azul);border-radius:50%;animation:gira .8s linear infinite}
+  @keyframes gira{to{transform:rotate(360deg)}}
+  /* ---------- ajuda ---------- */
+  .modal{position:fixed;inset:0;z-index:40;background:rgba(10,20,40,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal-caixa{background:#fff;border-radius:14px;width:100%;max-width:640px;max-height:100%;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+  .modal-topo{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--linha)}
+  .modal-topo h2{margin:0;font-size:1.15rem;color:var(--azul)}
+  .fechar{background:#eef0f4;border:0;border-radius:50%;width:36px;height:36px;font-size:1.3rem;line-height:1}
+  .modal-corpo{padding:14px 16px;overflow-y:auto}
+  .aj-tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--linha);flex-shrink:0}
+  .aj-tab{flex-shrink:0;border:1px solid var(--linha);background:#f5f7fa;color:var(--texto);border-radius:20px;padding:7px 12px;font-weight:600;font-size:.88rem}
+  .aj-tab.on{background:var(--azul);border-color:var(--azul);color:#fff}
+  .aj-tab.tk{border-color:var(--laranja)}
+  .aj-tab.tk.on{background:var(--laranja);color:#1d2330}
+  .aj-top{border:1px solid var(--linha);border-radius:10px;margin-bottom:8px;background:#fff}
+  .aj-top summary{cursor:pointer;padding:11px 12px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}
+  .aj-top summary::after{content:"+";color:var(--azul2);font-weight:800}
+  .aj-top[open] summary::after{content:"−"}
+  .aj-top p{white-space:pre-line;margin:0;padding:0 12px 12px;color:#33405a;line-height:1.5;font-size:.94rem}
+  .aj-nao{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;padding:12px;background:#fff6e5;border-radius:10px;font-size:.92rem}
+  .aj-tk .campo select,.aj-tk .campo textarea{display:block;width:100%;margin-top:5px;padding:11px 12px;border:1px solid #c5cbd5;border-radius:8px;font:inherit;font-weight:400;background:#fff}
+  .aj-ok{text-align:center;padding:16px 4px}
+  .btn.sec{background:#e6e9ef;color:var(--texto)}
+  @media (max-width:560px){.modal{padding:0}.modal-caixa{border-radius:0;height:100%;max-width:none}}
+  .push-caixa{margin-top:16px;background:#fff;border-radius:14px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .push-caixa .push-txt{flex:1 1 240px;display:flex;flex-direction:column;gap:3px;font-size:.9rem;color:var(--texto)}
+  .push-caixa .push-txt span{font-size:.84rem;color:#4b5563}
+  .push-caixa.ok{border-left:5px solid #1e8e3e}.push-caixa.av{border-left:5px solid #c58a00}
+  .push-bts{display:flex;gap:8px;flex-wrap:wrap}
+  .btn-push{border:0;border-radius:9px;padding:10px 14px;font-weight:700;font-size:.9rem;background:#1a3c6e;color:#fff;cursor:pointer}
+  .btn-push.sec{background:#e8edf5;color:#1a3c6e}
+  .btn-push:disabled{opacity:.6}
+</style>
+</head>
+<body>
+
+<!-- ======================= ENTRAR ======================= -->
+<section id="ecra-login" hidden>
+  <div class="login-caixa">
+    <div class="marca">
+      <img src="logo.png" alt="">
+      <h1>TURNO</h1>
+      <p class="sub">Acesso reservado a utilizadores autorizados.</p>
+    </div>
+
+    <form id="f-entrar" autocomplete="on">
+      <label class="campo">Número mecanográfico
+        <input id="l-num" name="username" inputmode="numeric" autocomplete="username" required>
+      </label>
+      <label class="campo">Palavra-passe
+        <input id="l-pass" type="password" name="password" autocomplete="current-password" required>
+      </label>
+      <button class="btn largo" type="submit">Entrar</button>
+      <button class="ligacao" type="button" id="ir-primeiro">Primeiro acesso ou esqueceu a palavra-passe?</button>
+    </form>
+
+    <form id="f-codigo1" hidden>
+      <div class="info">Indique o seu número mecanográfico. Vai receber um código no email que o administrador associou ao seu número.</div>
+      <label class="campo">Número mecanográfico
+        <input id="c-num" inputmode="numeric" autocomplete="username" required>
+      </label>
+      <button class="btn largo" type="submit">Enviar código</button>
+      <button class="ligacao" type="button" data-voltar>Voltar</button>
+    </form>
+
+    <form id="f-codigo2" hidden>
+      <div class="info" id="c-info"></div>
+      <label class="campo">Código recebido por email
+        <input id="c-cod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+      </label>
+      <label class="campo">Nova palavra-passe
+        <input id="c-pass" type="password" autocomplete="new-password" required>
+      </label>
+      <label class="campo">Repetir palavra-passe
+        <input id="c-pass2" type="password" autocomplete="new-password" required>
+      </label>
+      <p class="dica">Mínimo 8 caracteres, com letras e números.</p>
+      <button class="btn largo" type="submit">Guardar e entrar</button>
+      <button class="ligacao" type="button" data-voltar>Voltar</button>
+    </form>
+
+    <p class="msg" id="login-msg"></p>
+  </div>
+</section>
+
+<!-- ======================= MENU ======================= -->
+<section id="ecra-menu" hidden>
+  <header class="topo">
+    <img src="logo.png" alt="">
+    <div class="nome">TURNO</div>
+    <div class="utilizador">
+      <span id="eu-num"></span>
+      <span id="eu-perfil" class="selo" hidden></span>
+      <button class="btn-topo" id="b-ajuda" type="button" aria-label="Ajuda" title="Ajuda">? Ajuda</button>
+      <button class="btn-topo" id="b-sair" type="button">Sair</button>
+    </div>
+  </header>
+  <main>
+    <p class="ola">Escolha a ferramenta.</p>
+    <nav class="grelha">
+      <a class="mod" href="ocorrencias/" style="--c:#d93025">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></div>
+        <div><b>Ocorrências</b><span>Registo, mapa e direções GPS</span></div>
+      </a>
+      <a class="mod" href="ocorrencias/#historico" id="t-hist" style="--c:#6b3fa0" hidden>
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.9 3.9L9 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8z"/></svg></div>
+        <div><b>Histórico de Ocorrências</b><span>Ocorrências resolvidas por ano e mês · PDF</span></div>
+      </a>
+      <a class="mod" href="fichas/" style="--c:#0b3d2e">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg></div>
+        <div><b>Fichas e Alertas</b><span>Indivíduos, viaturas e consulta de alertas</span></div>
+      </a>
+      <a class="mod" href="droga/" style="--c:#2f5d46">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9zM8 13h8v2H8zm0 4h8v2H8z"/></svg></div>
+        <div><b>Formulários Droga</b><span>Cadeia de Custódia · TCD A e B · Quesitos</span></div>
+      </a>
+      <a class="mod" href="drogas/" id="t-drogas" style="--c:#8e1c1c">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1 4v2h5V7zm7 0v2h5V7zm-7 6v1.5h1.75v1.75h1.5V14.5H11V13H9.25v-1.75h-1.5V13zm7.2.4 1.2 1.2-1.2 1.2 1 1 1.2-1.2 1.2 1.2 1-1-1.2-1.2 1.2-1.2-1-1-1.2 1.2-1.2-1.2z"/></svg></div>
+        <div><b>DROGAS</b><span>Tabela, drogas, cálculo de doses, procedimento e contactos CDT</span></div>
+      </a>
+      <a class="mod" href="suspeitas/" id="t-susp" style="--c:#b45309">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14zM9 7h1v3H9zm0 4h1v1H9z"/></svg></div>
+        <div><b>Suspeitas</b><span>Situações suspeitas: pessoas, matrículas e local</span></div>
+      </a>
+      <a class="mod" href="infocest/" style="--c:#24508f">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM8 7a2.5 2.5 0 1 1-2.5 2.5A2.5 2.5 0 0 1 8 7zm5 10H3v-.8C3 14.5 6.3 13.7 8 13.7s5 .8 5 2.5zm6-3h-5v-2h5zm0-4h-5V8h5z"/></svg></div>
+        <div><b>INFOCEST</b><span>Pedido de informação sobre cidadão estrangeiro</span></div>
+      </a>
+      <a class="mod" href="admin/" id="t-admin" style="--c:#37474f" hidden>
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 1 3 5v6c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V5zm0 6a2.5 2.5 0 1 1-2.5 2.5A2.5 2.5 0 0 1 12 7zm0 11.3a6.9 6.9 0 0 1-5-2.8c0-1.7 3.3-2.6 5-2.6s5 .9 5 2.6a6.9 6.9 0 0 1-5 2.8z"/></svg></div>
+        <div><b>Administração</b><span>Nomes dos utilizadores e ligar / desligar acessos</span></div>
+      </a>
+    </nav>
+    <p class="rede" id="sem-rede" hidden>Sem internet: os Formulários Droga, DROGAS e o INFOCEST funcionam. As Ocorrências e os Alertas precisam de rede.</p>
+  </main>
+  <div class="rodape">TURNO V1.6.0 Beta · Desenvolvido por RS · 2026</div>
+</section>
+
+<!-- ======================= AJUDA ======================= -->
+<div class="modal" id="m-ajuda" hidden>
+  <div class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="aj-titulo">
+    <div class="modal-topo"><h2 id="aj-titulo">Ajuda</h2><button class="fechar" id="aj-fechar" type="button" aria-label="Fechar">×</button></div>
+    <div class="aj-tabs" id="aj-tabs"></div>
+    <div class="modal-corpo" id="aj-corpo"></div>
+  </div>
+</div>
+
+<div class="carregar" id="carregar" hidden></div>
+
+<script>
+'use strict';
+const API = 'https://script.google.com/macros/s/AKfycby4WeOrOjFaZwqj2rpWCJT3CkU7GGPvEvnCIVA1jNt8OyH1KMzGGwJEPtrXTkiUlAN8/exec';
+const LIMITE = 60 * 60 * 1000;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+let pedidoNum = '';
+
+function ler(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function gravar(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+function sessao() { try { const s = JSON.parse(ler('turno_sess') || 'null'); return s && s.token ? s : null; } catch (e) { return null; } }
+
+function chamar(acao, dados) {
+  const s = sessao();
+  return fetch(API, {
+    method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ acao, token: s ? s.token : null, dados: dados || {} }), redirect: 'follow', credentials: 'omit'
+  }).then(r => r.json(), () => { throw new Error('Sem ligação ao servidor. Verifique a internet e tente novamente.'); })
+    .then(r => { if (r && r.ok) return r.dados; throw new Error(r && r.erro ? r.erro : 'Erro desconhecido.'); });
+}
+
+function msgLogin(t, tipo) { const m = $('#login-msg'); m.textContent = t || ''; m.className = 'msg ' + (tipo || ''); }
+function mostrarForm(id) { ['#f-entrar', '#f-codigo1', '#f-codigo2'].forEach(f => $(f).hidden = f !== id); msgLogin(''); }
+
+function guardarSessao(r) {
+  const s = { token: r.token, numero: r.numero, nome: r.nome || '', admin: !!r.admin, comando: !!r.comando, perfil: r.perfil || 'Utilizador' };
+  gravar('turno_sess', JSON.stringify(s));
+  gravar('turno_ativ', String(Date.now()));
+  gravar('oc_token', s.token);
+  gravar('rsdb_sess', JSON.stringify(s));
+  gravar('rsdb_num', String(s.numero));
+  gravar('turno_num', String(s.numero));
+}
+function limparSessao() { ['turno_sess', 'turno_ativ', 'oc_token', 'rsdb_sess'].forEach(k => gravar(k, null)); }
+
+function mostrarLogin(msg) {
+  $('#ecra-menu').hidden = true; $('#ecra-login').hidden = false;
+  mostrarForm('#f-entrar');
+  $('#l-num').value = ler('turno_num') || '';
+  if (msg) msgLogin(msg, 'erro');
+}
+function mostrarMenu() {
+  const s = sessao();
+  $('#eu-num').textContent = (s.nome ? s.nome + ' · ' : '') + 'nº ' + s.numero;
+  $('#t-admin').hidden = !s.admin;
+  atualizarEu();
+  $('#eu-perfil').textContent = s.perfil;
+  $('#eu-perfil').hidden = !(s.admin || s.comando);
+  $('#t-hist').hidden = !(s.admin || s.comando);
+  $('#ecra-login').hidden = true; $('#ecra-menu').hidden = false;
+  $('#sem-rede').hidden = navigator.onLine !== false;
+  // veio de uma notificação com a sessão terminada: seguir para o alerta/ocorrência depois de entrar
+  let destino = '';
+  try { destino = sessionStorage.getItem('turno_destino') || ''; sessionStorage.removeItem('turno_destino'); } catch (e) {}
+  if (destino && destino.indexOf(location.origin + location.pathname.replace(/index\.html$/, '')) === 0) location.href = destino;
+}
+/* confirma o nome e o acesso no servidor (o Administrador pode ter alterado o nome ou desligado o acesso) */
+let euPedido = 0;
+function atualizarEu() {
+  if (navigator.onLine === false || Date.now() - euPedido < 60000) return;
+  euPedido = Date.now();
+  chamar('eu').then(r => {
+    const s = sessao(); if (!s) return;
+    if ((r.nome || '') !== (s.nome || '')) {
+      s.nome = r.nome || ''; gravar('turno_sess', JSON.stringify(s));
+      $('#eu-num').textContent = (s.nome ? s.nome + ' · ' : '') + 'nº ' + s.numero;
+    }
+  }).catch(e => {
+    if (/suspenso|sessão terminou/i.test(e.message)) { limparSessao(); mostrarLogin(e.message); }
+  });
+}
+function expirou() { return Date.now() - (+ler('turno_ativ') || 0) > LIMITE; }
+
+/* ---------- entrar ---------- */
+$('#ir-primeiro').onclick = () => { $('#c-num').value = $('#l-num').value; mostrarForm('#f-codigo1'); };
+$$('[data-voltar]').forEach(b => b.onclick = () => mostrarForm('#f-entrar'));
+
+$('#f-entrar').onsubmit = async e => {
+  e.preventDefault();
+  const b = $('#f-entrar button[type=submit]'); b.disabled = true; msgLogin('A entrar…');
+  try {
+    const r = await chamar('login', { numero: $('#l-num').value.trim(), password: $('#l-pass').value });
+    $('#l-pass').value = ''; guardarSessao(r); mostrarMenu();
+  } catch (err) { msgLogin(err.message, 'erro'); }
+  b.disabled = false;
+};
+$('#f-codigo1').onsubmit = async e => {
+  e.preventDefault();
+  const b = $('#f-codigo1 button[type=submit]'); b.disabled = true; msgLogin('A enviar…');
+  try {
+    pedidoNum = $('#c-num').value.trim();
+    const r = await chamar('pedirCodigo', { numero: pedidoNum });
+    mostrarForm('#f-codigo2'); $('#c-info').textContent = r.mensagem;
+  } catch (err) { msgLogin(err.message, 'erro'); }
+  b.disabled = false;
+};
+$('#f-codigo2').onsubmit = async e => {
+  e.preventDefault();
+  if ($('#c-pass').value !== $('#c-pass2').value) return msgLogin('As palavras-passe não coincidem.', 'erro');
+  const b = $('#f-codigo2 button[type=submit]'); b.disabled = true; msgLogin('A guardar…');
+  try {
+    const r = await chamar('definirPassword', { numero: pedidoNum, codigo: $('#c-cod').value.trim(), password: $('#c-pass').value });
+    $('#c-pass').value = $('#c-pass2').value = $('#c-cod').value = '';
+    guardarSessao(r); mostrarMenu();
+  } catch (err) { msgLogin(err.message, 'erro'); }
+  b.disabled = false;
+};
+
+/* ---------- ajuda ---------- */
+window.TURNO_chamar = chamar;
+$('#b-ajuda').onclick = () => window.TURNO_ajuda && window.TURNO_ajuda('TURNO');
+
+/* ---------- sair ---------- */
+$('#b-sair').onclick = async () => {
+  $('#carregar').hidden = false;
+  try { await Promise.race([chamar('sair'), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
+  limparSessao(); $('#carregar').hidden = true; mostrarLogin('');
+};
+
+/* ---------- atividade (1 hora sem utilização → novo login) ---------- */
+let ultima = 0;
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, () => {
+  if (!sessao()) return;
+  if (expirou()) { limparSessao(); mostrarLogin('Sessão terminada após 1 hora sem utilização. Entre novamente.'); return; }
+  const t = Date.now(); if (t - ultima > 15000) { ultima = t; gravar('turno_ativ', String(t)); }
+}, { passive: true, capture: true }));
+addEventListener('online', () => $('#sem-rede').hidden = true);
+addEventListener('offline', () => $('#sem-rede').hidden = false);
+addEventListener('pageshow', () => { if (sessao() && expirou()) { limparSessao(); mostrarLogin('Sessão terminada após 1 hora sem utilização. Entre novamente.'); } else if (!sessao() && !$('#ecra-menu').hidden) mostrarLogin(''); });
+
+/* ---------- arranque ---------- */
+(function () {
+  let aviso = '';
+  try { aviso = sessionStorage.getItem('turno_msg') || ''; sessionStorage.removeItem('turno_msg'); } catch (e) {}
+  if (!sessao()) return mostrarLogin(aviso);
+  if (expirou()) { limparSessao(); return mostrarLogin('Sessão terminada após 1 hora sem utilização. Entre novamente.'); }
+  gravar('turno_ativ', String(Date.now()));
+  mostrarMenu();
+})();
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+<script src="ajuda.js"></script>
+<script src="push.js"></script>
+</body>
+</html>

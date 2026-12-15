@@ -1,0 +1,145 @@
+/* TURNO — Ajuda por aplicação e tickets (incluído no index.html pelo build) */
+(function () {
+'use strict';
+const AJUDA = {
+  'TURNO': [
+    ['Entrar pela primeira vez', 'Carregue em "Primeiro acesso ou esqueceu a palavra-passe?", escreva o seu número mecanográfico e carregue em "Enviar código". O código chega ao email que o administrador associou ao seu número e é válido durante 10 minutos. Depois crie a palavra-passe: mínimo 8 caracteres, com letras e números.'],
+    ['Esqueci-me da palavra-passe', 'Faça o mesmo que no primeiro acesso: peça um código novo e crie outra palavra-passe.'],
+    ['A sessão terminou sozinha', 'Por segurança, a sessão termina depois de 1 hora sem utilização. Volte a entrar com o seu número e palavra-passe.'],
+    ['Como adicionar ao ecrã', 'A TURNO pode ficar com ícone próprio, como uma aplicação normal, e abre em janela própria.\n\n📱 ANDROID (Chrome)\n1. Abra ruisousads.github.io/turno no Chrome.\n2. Toque no menu ⋮ (canto superior direito).\n3. Toque em "Adicionar ao ecrã principal" ou "Instalar aplicação" e confirme em "Instalar".\n4. Abra a TURNO pelo ícone que aparece no ecrã.\n\n🍎 IPHONE / IPAD (Safari)\n1. Abra ruisousads.github.io/turno no Safari (tem de ser o Safari).\n2. Toque no botão Partilhar (quadrado com seta para cima).\n3. Deslize e toque em "Adicionar ao ecrã principal" e depois em "Adicionar".\n4. Abra sempre a TURNO pelo ícone (é necessário para as notificações; iOS 16.4 ou mais recente).\n\n💻 COMPUTADOR — Google Chrome\n1. Abra ruisousads.github.io/turno no Chrome.\n2. Na barra de endereço, à direita, carregue no ícone de instalar (monitor com seta) e em "Instalar". Se não o vir: menu ⋮ → "Transmitir, guardar e partilhar" → "Instalar página como app…" → "Instalar".\n3. A TURNO abre na sua própria janela e fica no menu Iniciar (Windows) ou nas Aplicações (Mac).\n4. Para a ter sempre à mão: no Windows, com a TURNO aberta, clique com o botão direito no ícone da barra de tarefas → "Afixar na barra de tarefas". Pode também criar atalho no ambiente de trabalho em chrome://apps (botão direito na TURNO → "Criar atalhos").\n\n💻 COMPUTADOR — Microsoft Edge\n1. Abra ruisousads.github.io/turno no Edge.\n2. Menu … → "Aplicações" → "Instalar este site como uma aplicação" → "Instalar".\n3. Escolha se quer afixar na barra de tarefas, no menu Iniciar ou criar atalho no ambiente de trabalho.\n\nPara desinstalar: no telemóvel, mantenha o dedo no ícone e escolha remover; no computador, abra a TURNO, menu ⋮ da janela → "Desinstalar TURNO".'],
+    ['Sem internet', 'Depois de entrar, os Formulários Droga, DROGAS e o INFOCEST funcionam sem rede. As Ocorrências, os Alertas e os tickets precisam de internet.'],
+    ['Receber a versão mais recente', 'Feche a TURNO e volte a abri-la. Se não mudar, feche também o separador ou a app no telemóvel e abra de novo.'],
+    ['Notificações no telemóvel', 'No ecrã principal da TURNO, em "Notificações neste aparelho", carregue em "Ativar notificações" e aceite. Recebe um aviso quando é criado um alerta novo e quando o indicam numa ocorrência nova. No iPhone (iOS 16.4 ou mais recente) primeiro adicione a TURNO ao ecrã principal (Partilhar → "Adicionar ao ecrã principal") e ative a partir do ícone. O aviso só diz o tipo (ex.: "Novo alerta: Procurado"); ao tocar no aviso abre-se esse alerta ou essa ocorrência na TURNO (se a sessão tiver terminado, entra primeiro e segue logo para lá). Use "Testar" para confirmar.'],
+    ['Voltar ao menu', 'Em qualquer aplicação, carregue no botão "TURNO" no topo do ecrã.']
+  ],
+  'Administração': [
+    ['Quem vê', 'Só o Administrador. Está no menu principal, no botão "Administração".'],
+    ['Nomes', 'Toque no utilizador para escrever o primeiro e o último nome. O nome aparece no cabeçalho da TURNO. Os nomes ficam também na folha "Perfis".'],
+    ['Ligar / desligar acesso', 'Cada utilizador tem um interruptor. Desligado: a sessão termina e não consegue voltar a entrar. Os Administradores ficam sempre com acesso.'],
+    ['Acesso geral', 'O interruptor de cima desliga todos de uma vez (exceto Administradores). Ao voltar a ligar, quem estava desligado individualmente continua desligado.']
+  ],
+  'Ocorrências': [
+    ['Registar uma ocorrência', 'Carregue em "+ Nova ocorrência". Preencha o tipo, a situação (Normal, Médio perigo ou Perigo), uma breve descrição sem nomes, a data e hora e a localização. Pode escrever a morada e carregar em Procurar, colar coordenadas ou tocar no mapa. O marcador pode ser arrastado.'],
+    ['Em resolução', 'Quando alguém abre uma ocorrência ativa, ela passa para o separador "Em resolução" (com o número de quem a abriu) enquanto estiver aberta. Se fechar sem a marcar como resolvida, volta sozinha a "Ativas" (também volta se a app deixar de estar aberta durante uns minutos).'],
+    ['Histórico de Ocorrências', 'Só para Comando e Administrador: botão "Histórico de Ocorrências" no menu da TURNO (ou "Histórico" no topo das Ocorrências). As ocorrências resolvidas ficam organizadas por ano e mês; ao abrir um mês vê todas as ocorrências desse mês e pode "Emitir PDF do mês". O histórico não guarda dados pessoais, só o nome dos suspeitos com ficha, e não é apagado com a limpeza automática das resolvidas.'],
+    ['Notificar militares', 'Ao registar uma ocorrência indique 1, 2 ou 3 militares (número mecanográfico). O primeiro é obrigatório. Eles recebem no telemóvel o aviso "Nova ocorrência registada" se tiverem as notificações ativas na TURNO; se não tiverem, a app avisa.'],
+    ['Lista, mapa e filtros', 'A lista mostra as ocorrências ativas com a cor da situação. No telemóvel o mapa está no separador "Mapa". Pode filtrar por data e hora e procurar por texto.'],
+    ['Ir ao local (GPS)', 'Abra a ocorrência e carregue em "Direções (Google Maps)" ou "Direções (Waze)".'],
+    ['Fechar (resolver) uma ocorrência', 'Abra a ocorrência e carregue em "Marcar como resolvida". Escreva a conclusão. Se houver intervenientes, indique quantos e, para cada um, a qualidade, as fotografias da frente e do verso do documento, a morada e o telefone. Pode dar acesso aos intervenientes a outro utilizador e enviar ao escalão superior.'],
+    ['Fotografias dos documentos', 'Em cada quadrado escolha "Câmara" para fotografar ou "Galeria / ficheiro" para usar uma fotografia ou digitalização já guardada.'],
+    ['NUIPC', 'Na janela "Marcar como resolvida" escreva o NUIPC, se tiver sido atribuído. Fica visível para todos os utilizadores na ocorrência e pode ser corrigido pelo Comando ou Administrador em "Editar fecho".'],
+    ['Fichas dos suspeitos', 'Ao fechar uma ocorrência com suspeitos, a app lê os documentos e mostra os dados para confirmar. Ao guardar, cada suspeito fica com ficha na base comum de fichas (vista por todos), com o documento (frente e verso) e a ocorrência no histórico de interações. Se já tiver ficha, os dados juntam-se à existente. Se não guardar logo, use o botão "Fichas dos suspeitos" na ocorrência resolvida.'],
+    ['Descarregar dados de intervenientes (PDF)', 'Na ocorrência resolvida, carregue em "Descarregar dados de intervenientes". A app lê os documentos, mostra os dados para confirmar e corrigir e cria um PDF com texto que se pode copiar. Na primeira utilização precisa de internet.'],
+    ['Quem pode fazer o quê', 'Todos veem e registam ocorrências. Editar, reabrir e apagar: quem criou, o Comando ou o Administrador. Os dados dos intervenientes só são vistos por quem fechou, pelo utilizador indicado no fecho, pelo Comando e pelo Administrador.'],
+    ['Avisos de novas ocorrências', 'Com a aplicação aberta, quando outro utilizador regista uma ocorrência aparece um aviso com som (3 bips se for Perigo).'],
+    ['Ocorrências resolvidas', 'Passam para o separador "Ocorrências resolvidas" e são apagadas automaticamente 10 dias depois, com as fotografias.']
+  ],
+  'Fichas e Alertas': [
+    ['Base comum de fichas', 'As fichas ficam numa base comum: todos os utilizadores veem todas as fichas. O aparelho guarda uma cópia, por isso pode consultar sem internet. Uma ficha criada sem rede fica "Por enviar" e segue sozinha quando houver ligação.'],
+    ['Pessoa que já tem ficha', 'Se criar uma ficha de alguém que já existe (mesmo n.º de documento, ou mesmo nome e data de nascimento), os dados novos são juntos à ficha existente e os antigos ficam no histórico. Se só o nome for igual, a app pergunta se é a mesma pessoa.'],
+    ['Acrescentar dados a uma ficha', 'Abra a ficha e carregue em "Acrescentar dados": escreva só o que é novo (fotografias, viatura, NUIPC…) e guarde. Só o Comando e o Administrador editam ou apagam fichas diretamente e veem o histórico.'],
+    ['Histórico de interações', 'Antes das Observações, a ficha mostra as ocorrências em que a pessoa foi registada como suspeito: dia e hora, local, tipo de crime ou situação e NUIPC. É preenchido automaticamente no fecho das ocorrências (a partir da versão 1.3.0).'],
+    ['Fotografias', 'Até 3 fotografias do indivíduo e 1 de cada uma das restantes (documento frente e verso, viatura, tatuagem e complementar). Se a ficha já tiver 3 fotografias do indivíduo, essas mantêm-se.'],
+    ['Fichas antigas', 'As fichas criadas antes da base comum não passam para a base: continuam no aparelho, na app Fichas antiga.'],
+    ['Ler o documento por fotografia', 'Na ficha, fotografe a frente e o verso do documento. A app lê o código MRZ (linhas <<<) e propõe nome, data de nascimento, nacionalidade e n.º. Confirme sempre com o documento.'],
+    ['Consultar pessoa (alertas)', 'Em "Consultar pessoa" escreva o nome e a data de nascimento, ou o n.º do documento, ou fotografe o documento. Se constar algum alerta ativo aparece um aviso vermelho com som. Confirme sempre em sistema oficial.'],
+    ['Desaparecidos', 'Em "Desaparecidos" vê as pessoas desaparecidas com fotografia. Se localizar a pessoa, carregue em "Pessoa localizada — concluir" e escreva o que foi feito.'],
+    ['Criar e gerir alertas (Comando / Administrador)', 'Em "Alertas" → "+ Novo alerta". Motivos: Mandado de Detenção e Condução (Tribunal ou Est. Prisional), Inibição de conduzir, Notificação Pendente, Procurado e Desaparecido. Pode fotografar ou escolher vários ficheiros (imagens ou PDF) e a app preenche os campos que conseguir ler.'],
+    ['Inibição de conduzir', 'Indique o trânsito em julgado e a duração: a app calcula o "Até", que pode alterar. Depois dessa data o alerta deixa de aparecer nas pesquisas.'],
+    ['Procurado', 'Indique o motivo da procura, por exemplo "Falar com militar …".'],
+    ['Consultar veículo', 'Em "Consultar veículo" escreva a matrícula. Se constar como furtado, para apreensão ou com outro alerta, aparece um aviso vermelho com som. Mostra também as fichas da base com essa matrícula.'],
+    ['Alertas de veículos (Comando / Administrador)', 'Em "Alertas" → "+ Novo alerta de veículo": matrícula, se é portuguesa (se não for, indique o país), marca, modelo e cor, e o motivo: furtado, para apreensão ou outro.'],
+    ['Concluir um alerta', 'Qualquer utilizador pode marcar um alerta como concluído, com um breve texto. Fica registado com o seu número, data e hora.']
+  ],
+  'Formulários Droga': [
+    ['O que emite', 'Cadeia de Custódia da Prova, Formulário TCD Modelo A, um Modelo B por interveniente e, se escolher, o Formulário de Quesitos. Os documentos são criados em Word (.docx) no próprio aparelho.'],
+    ['NUIPC', 'Escreva só o número no formato 245/26.7. A sigla (GESLV por defeito) está ao lado e pode ser alterada se o autuante for de outra unidade.'],
+    ['Dados do funcionário', 'Nome, posto/categoria, NIP e local onde presta serviço. Marque "Lembrar dados" para não ter de escrever da próxima vez.'],
+    ['Artigos apreendidos', 'Para cada artigo indique a droga, o peso, a quantidade, o acondicionamento e a quem foi apreendido. A descrição da Cadeia é escrita automaticamente e preenche o Modelo A.'],
+    ['Verificar e Emitir', 'Carregue em "Verificar": os erros ficam assinalados. Depois de corrigir, carregue em "Emitir" para descarregar os documentos.'],
+    ['Funciona sem internet', 'Depois de entrar na TURNO, os Formulários Droga funcionam mesmo sem rede.']
+  ],
+  'Suspeitas': [
+    ['O que é', 'Registo de situações suspeitas: quando ocorreu, local (pin no mapa), descrição, pessoas identificadas e matrículas. Sem fotografias nesta versão.'],
+    ['Quem vê', 'Cada militar vê as que criou e aquelas a que lhe deram acesso. O Comando e o Administrador veem todas.'],
+    ['Dar acesso', 'Ao criar (ou depois, em "👥 Acesso") indique até 4 militares. Eles recebem uma notificação e podem acrescentar informação.'],
+    ['Acrescentar informação', 'Dentro da situação, carregue em "+ Acrescentar informação": texto e, se quiser, mais pessoas ou matrículas. Quem tem acesso recebe uma notificação.'],
+    ['Alertas', 'Ao guardar, as pessoas e matrículas são confrontadas com os alertas ativos. Se constar alguma, aparece um aviso vermelho. Confirme sempre em sistema oficial.']
+  ],
+  'DROGAS': [
+    ['O que tem', 'Seis separadores: Tabela (mapa da Portaria n.º 94/96), Drogas (ficha de cada substância), Calcular doses, Histórico, Procedimento e Contactos CDT. Funciona sem internet.'],
+    ['Calcular doses', 'Carregue no botão + e escolha a substância, o peso em gramas e, se quiser, observações. Pode juntar várias substâncias. A app soma as doses e indica "ATÉ 10 DOSES — CONSUMO" (contraordenação, expediente para a CDT) ou "MAIS DE 10 DOSES — PROCESSO-CRIME". Toque numa substância para a corrigir ou no caixote para a apagar.'],
+    ['Guardar e partilhar', '"Guardar no histórico" guarda o cálculo só neste aparelho; abra-o mais tarde no separador Histórico. "Partilhar" envia o resultado em texto (WhatsApp, email…).'],
+    ['Cocaína: cloridrato ou base?', 'Sem exame laboratorial não se distinguem. Por ser mais favorável ao detentor, calcule como cloridrato.'],
+    ['LSD e THC', 'Os limites são tão pequenos que o número real de doses só se conhece por exame laboratorial. Registe o número de selos ou unidades.'],
+    ['Lei n.º 55/2023', 'Acima de 10 doses há indício de que não é só para consumo. Segue o procedimento de processo-crime; se se provar que é só para consumo, a autoridade judiciária arquiva e encaminha para a CDT.'],
+    ['Contactos CDT', 'Lista das 18 Comissões para a Dissuasão da Toxicodependência do continente (Faro aparece primeiro). Toque no telefone para ligar ou no email para escrever.']
+  ],
+  'INFOCEST': [
+    ['Ler o documento', 'Fotografe a frente e o verso do documento (no passaporte basta a página da fotografia). A app lê o código MRZ e preenche nome, data de nascimento, nacionalidade, n.º e tipo de documento. Filiação e morada preenchem-se à mão.'],
+    ['Verificar', 'Os erros ficam a vermelho e os avisos a amarelo. Toque numa linha da lista para ir diretamente ao campo.'],
+    ['Emitir e enviar', 'Carregue em "Emitir PDF". Envie o PDF para os dois destinatários: use "Abrir email com destinatários" (anexe o PDF) ou, no telemóvel, "Partilhar / Enviar".'],
+    ['Entidade e contactos', 'A entidade, o telefone e o email da unidade podem ficar guardados no aparelho com a opção "Lembrar".']
+  ]
+};
+const MODULOS = Object.keys(AJUDA);
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let tab = 'TURNO';
+
+function abrir(inicio) {
+  tab = inicio || tab;
+  $('#m-ajuda').hidden = false;
+  desenhar();
+}
+function fechar() { $('#m-ajuda').hidden = true; }
+
+function desenhar() {
+  $('#aj-tabs').innerHTML = MODULOS.map(m => `<button type="button" class="aj-tab${m === tab ? ' on' : ''}" data-t="${esc(m)}">${esc(m)}</button>`).join('') +
+    `<button type="button" class="aj-tab tk${tab === 'ticket' ? ' on' : ''}" data-t="ticket">🎫 Abrir ticket</button>`;
+  const c = $('#aj-corpo');
+  if (tab !== 'ticket') {
+    c.innerHTML = AJUDA[tab].map(([t, x]) => `<details class="aj-top"><summary>${esc(t)}</summary><p>${esc(x)}</p></details>`).join('') +
+      `<div class="aj-nao"><span>Não encontrou a resposta?</span><button type="button" class="btn" data-tk="${esc(tab)}">🎫 Abrir ticket</button></div>`;
+    return;
+  }
+  c.innerHTML = `<form id="f-ticket" class="aj-tk" novalidate>
+    <p class="dica" style="margin-top:0">Descreva o problema ou a sugestão. O ticket é enviado por email ao administrador da TURNO, com o seu número, para poder ser contactado.</p>
+    <label class="campo">Aplicação
+      <select id="tk-mod">${MODULOS.map(m => `<option${m === ajModulo ? ' selected' : ''}>${esc(m)}</option>`).join('')}<option${ajModulo === 'Outro' ? ' selected' : ''}>Outro</option></select></label>
+    <label class="campo">Assunto *<input id="tk-ass" maxlength="150" placeholder="Ex.: Não consigo ler o documento" required></label>
+    <label class="campo">Descrição *<textarea id="tk-desc" rows="6" maxlength="4000" placeholder="O que estava a fazer, o que aconteceu e o que esperava que acontecesse." required></textarea></label>
+    <p class="msg" id="tk-msg"></p>
+    <button type="submit" class="btn largo" id="tk-env">Enviar ticket</button>
+  </form>`;
+  $('#f-ticket').onsubmit = enviar;
+}
+let ajModulo = 'TURNO';
+
+async function enviar(e) {
+  e.preventDefault();
+  const msg = (t, tipo) => { const m = $('#tk-msg'); m.textContent = t; m.className = 'msg ' + (tipo || ''); };
+  const d = { modulo: $('#tk-mod').value, assunto: $('#tk-ass').value.trim(), descricao: $('#tk-desc').value.trim(),
+    aparelho: (navigator.userAgent || '').slice(0, 280) };
+  if (d.assunto.length < 3) return msg('Escreva o assunto.', 'erro');
+  if (d.descricao.length < 10) return msg('Descreva o problema (pelo menos 10 caracteres).', 'erro');
+  if (navigator.onLine === false) return msg('Sem internet: o ticket só pode ser enviado com rede.', 'erro');
+  const b = $('#tk-env'); b.disabled = true; msg('A enviar…');
+  try {
+    await window.TURNO_chamar('ticket', d);
+    $('#aj-corpo').innerHTML = `<div class="aj-ok"><b>✔ Ticket enviado.</b><p>Obrigado. O administrador recebeu o seu pedido por email e pode responder-lhe para o email associado ao seu número.</p>
+      <button type="button" class="btn sec" data-fim="1">Fechar</button></div>`;
+  } catch (er) { msg(er.message, 'erro'); b.disabled = false; }
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-t]');
+  if (t && t.closest('#aj-tabs')) { tab = t.dataset.t; if (tab !== 'ticket') ajModulo = tab; desenhar(); return; }
+  const tk = e.target.closest('[data-tk]');
+  if (tk) { ajModulo = tk.dataset.tk; tab = 'ticket'; desenhar(); return; }
+  if (e.target.closest('[data-fim]') || e.target.closest('#aj-fechar')) fechar();
+  if (e.target.id === 'm-ajuda') fechar();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#m-ajuda').hidden) fechar(); });
+window.TURNO_ajuda = abrir;
+})();
