@@ -66,6 +66,7 @@ const AJUDA = {
     ['Dar acesso', 'Ao criar (ou depois, em "👥 Acesso") indique até 4 militares. Eles recebem uma notificação e podem acrescentar informação.'],
     ['Acrescentar informação', 'Dentro da situação, carregue em "+ Acrescentar informação": texto e, se quiser, mais pessoas ou matrículas. Quem tem acesso recebe uma notificação.'],
     ['Localização da informação', 'Ao acrescentar informação, em "Adicionar localização?" escolha Sim para indicar onde foi: escreva a morada (e carregue em Procurar) ou toque no mapa para marcar o ponto. A localização aparece junto dessa informação, com o botão 🧭 Direções, e no mapa da situação como um ponto laranja com o número da informação (o ponto vermelho "S" é a suspeita original). Quem a escreveu, o Comando e o Administrador podem corrigi-la depois em "✎ Corrigir localização".'],
+    ['Apagar uma informação', 'Quem escreveu a informação, o Comando e o Administrador podem apagá-la em "🗑 Apagar informação". Pede confirmação e não pode ser desfeito; fica registado no Registo quem apagou e o conteúdo apagado. As informações seguintes passam a ter o número seguinte mais baixo.'],
     ['Alertas', 'Ao guardar, as pessoas e matrículas são confrontadas com os alertas ativos. Se constar alguma, aparece um aviso vermelho. Confirme sempre em sistema oficial.']
   ],
   'DROGAS': [
