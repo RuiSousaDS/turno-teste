@@ -93,6 +93,15 @@ text-align:center;letter-spacing:1px;pointer-events:none;padding-bottom:env(safe
   .simnao{display:flex;gap:8px;margin-top:4px}
   .simnao button{flex:1}
   .simnao button.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+  .pino{background:none;border:0}
+  .pino b{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);
+          background:#b45309;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+  .pino b i{transform:rotate(45deg);font:800 12.5px system-ui;color:#fff;font-style:normal}
+  .pino.orig b{background:#b3261e}
+  .leaflet-tooltip.etq{font:700 12px system-ui;padding:2px 6px}
+  .ent .n{font-weight:800;color:var(--azul)}
+  .ent.foco{background:#fff6e0;border-radius:8px;transition:background .6s}
+  .legmapa{font-size:12.5px;color:var(--cinza);margin:2px 0 6px}
   .eloc{background:#f3f6fb;border-radius:10px;padding:6px 10px;margin:6px 0;font-size:14px}
   .eloc .acoes{margin-top:6px}
   .locbox{border:1px solid var(--linha);border-radius:12px;padding:4px 10px 10px;margin-top:8px;background:#fafbfd}
@@ -238,6 +247,26 @@ function locEntradaH(e) {
     (e.podeCorrigirLocal ? '<button class="btn sm" type="button" data-loc="' + esc(e.id) + '">✎ Corrigir localização</button>' : '') + '</div></div>';
 }
 
+/* ---------------- mapa do detalhe: ponto original + pontos das informações ---------------- */
+function pino(txt, orig) { return L.divIcon({ className: 'pino' + (orig ? ' orig' : ''), html: '<b><i>' + txt + '</i></b>', iconSize: [28, 28], iconAnchor: [4, 30], tooltipAnchor: [12, -18] }); }
+function desenharMapaDet(s) {
+  const m = mapaEm('mapa-det', null, null, false);
+  if (!m) return;
+  const pts = [[s.lat, s.lng]];
+  L.marker([s.lat, s.lng], { icon: pino('S', true), zIndexOffset: 1000 }).addTo(m)
+    .bindTooltip('Suspeita original' + (s.titulo ? ': ' + esc(s.titulo) : ''), { className: 'etq', direction: 'top' });
+  s.entradas.forEach((e, i) => {
+    if (e.lat == null) return;
+    const n = i + 1;
+    pts.push([e.lat, e.lng]);
+    L.marker([e.lat, e.lng], { icon: pino(n) }).addTo(m)
+      .bindTooltip('Informação acrescentada ' + n + (e.local ? ': ' + esc(e.local) : ''), { className: 'etq', direction: 'top' })
+      .on('click', () => { const el = document.getElementById('ent-' + n); if (!el) return; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('foco'); setTimeout(() => el.classList.remove('foco'), 1500); });
+  });
+  if (pts.length > 1) m.fitBounds(L.latLngBounds(pts).pad(0.25), { maxZoom: 17 });
+  else m.setView([s.lat, s.lng], 16);
+}
+
 /* ---------------- alertas encontrados ---------------- */
 function mostrarAlertas(l) {
   if (!l || !l.length) return;
@@ -320,18 +349,19 @@ async function abrirDetalhe(id) {
     '<dt>Criada</dt><dd>' + quem(s.criadoPor, s.criadoPorNome) + ' em ' + esc(dh(s.criadoEm)) + '</dd>' +
     '<dt>Acesso</dt><dd>' + (s.partilhada.length ? s.partilhada.map(p => quem(p.numero, p.nome)).join(', ') : 'Só quem criou' + (GESTOR ? '' : ', Comando e Administrador')) + '</dd>' +
     '<dt>Descrição</dt><dd>' + esc(s.descricao) + '</dd></dl>' +
-    '<div class="mapa peq" id="mapa-det"></div>' +
+    '<div class="mapa" id="mapa-det"></div>' +
+    (s.entradas.some(e => e.lat != null) ? '<p class="legmapa">🔴 Suspeita original · 🟠 Informações acrescentadas (o número é o da informação). Toque num ponto para ver.</p>' : '') +
     '<a class="btn sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + s.lat + ',' + s.lng + '">🧭 Direções</a>' +
     (s.pessoas.length ? '<h2 style="margin-top:14px">Pessoas identificadas</h2>' + pessoasH(s.pessoas) : '') +
     (s.matriculas.length ? '<h2 style="margin-top:14px">Matrículas</h2>' + matsH(s.matriculas) : '') +
     '<div class="acoes">' + (s.podeGerir ? '<button class="btn" type="button" id="d-editar">✎ Editar</button><button class="btn" type="button" id="d-part">👥 Acesso</button>' : '') +
     (s.podeGerir ? '<button class="btn verm" type="button" id="d-apagar">Apagar</button>' : '') + '</div></div>' +
     '<div class="card"><h2>Informações acrescentadas (' + s.entradas.length + ')</h2>' +
-    (s.entradas.length ? s.entradas.map(e => '<div class="ent"><div class="q">' + esc(dh(e.em)) + ' · ' + quem(e.numero, e.nome) + '</div>' +
+    (s.entradas.length ? s.entradas.map((e, i) => '<div class="ent" id="ent-' + (i + 1) + '"><div class="q"><span class="n">Informação acrescentada ' + (i + 1) + '</span> · ' + esc(dh(e.em)) + ' · ' + quem(e.numero, e.nome) + '</div>' +
       (e.texto ? '<div class="tx">' + esc(e.texto) + '</div>' : '') + pessoasH(e.pessoas || []) + matsH(e.matriculas || []) + locEntradaH(e) + '</div>').join('')
       : '<p class="nota">Ainda não há informações acrescentadas.</p>') +
     '<div class="acoes"><button class="btn pri" type="button" id="d-ent">+ Acrescentar informação</button></div></div>';
-  mapaEm('mapa-det', s.lat, s.lng, false);
+  desenharMapaDet(s);
   $('#d-ent').onclick = abrirEntrada;
   v.querySelectorAll('[data-loc]').forEach(b => { b.onclick = () => abrirLocal(s.entradas.find(e => e.id === b.dataset.loc)); });
   if ($('#d-editar')) $('#d-editar').onclick = () => { location.hash = '#editar/' + s.id; };
