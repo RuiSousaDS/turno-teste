@@ -60,7 +60,7 @@ const AJUDA = {
     ['Funciona sem internet', 'Depois de entrar na TURNO, os Formulários Droga funcionam mesmo sem rede.']
   ],
   'Suspeitas': [
-    ['O que é', 'Registo de situações suspeitas: quando ocorreu, local (pin no mapa), descrição, pessoas identificadas e matrículas. Sem fotografias nesta versão.'],
+    ['O que é', 'Registo de situações suspeitas: título (é o nome que aparece na lista), quando ocorreu, local (pin no mapa), descrição, pessoas identificadas e matrículas. Sem fotografias nesta versão.'],
     ['Quem vê', 'Cada militar vê as que criou e aquelas a que lhe deram acesso. O Comando e o Administrador veem todas.'],
     ['Dar acesso', 'Ao criar (ou depois, em "👥 Acesso") indique até 4 militares. Eles recebem uma notificação e podem acrescentar informação.'],
     ['Acrescentar informação', 'Dentro da situação, carregue em "+ Acrescentar informação": texto e, se quiser, mais pessoas ou matrículas. Quem tem acesso recebe uma notificação.'],
