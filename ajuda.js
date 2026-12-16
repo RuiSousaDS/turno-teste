@@ -16,6 +16,7 @@ const AJUDA = {
     ['Quem vê', 'Só o Administrador. Está no menu principal, no botão "Administração".'],
     ['Nomes', 'Toque no utilizador para escrever o primeiro e o último nome. O nome aparece no cabeçalho da TURNO. Os nomes ficam também na folha "Perfis".'],
     ['Ligar / desligar acesso', 'Cada utilizador tem um interruptor. Desligado: a sessão termina e não consegue voltar a entrar. Os Administradores ficam sempre com acesso.'],
+    ['Sem email', 'Quem está nos Autorizados sem email aparece na lista com "Ainda sem email" e sem interruptor: ainda não consegue entrar. Quando o email for escrito na folha Autorizados, o interruptor aparece e o militar pode fazer o "Primeiro acesso".'],
     ['Acesso geral', 'O interruptor de cima desliga todos de uma vez (exceto Administradores). Ao voltar a ligar, quem estava desligado individualmente continua desligado.']
   ],
   'Ocorrências': [
