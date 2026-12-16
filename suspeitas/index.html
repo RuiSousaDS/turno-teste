@@ -358,12 +358,19 @@ async function abrirDetalhe(id) {
     (s.podeGerir ? '<button class="btn verm" type="button" id="d-apagar">Apagar</button>' : '') + '</div></div>' +
     '<div class="card"><h2>Informações acrescentadas (' + s.entradas.length + ')</h2>' +
     (s.entradas.length ? s.entradas.map((e, i) => '<div class="ent" id="ent-' + (i + 1) + '"><div class="q"><span class="n">Informação acrescentada ' + (i + 1) + '</span> · ' + esc(dh(e.em)) + ' · ' + quem(e.numero, e.nome) + '</div>' +
-      (e.texto ? '<div class="tx">' + esc(e.texto) + '</div>' : '') + pessoasH(e.pessoas || []) + matsH(e.matriculas || []) + locEntradaH(e) + '</div>').join('')
+      (e.texto ? '<div class="tx">' + esc(e.texto) + '</div>' : '') + pessoasH(e.pessoas || []) + matsH(e.matriculas || []) + locEntradaH(e) +
+      (e.podeCorrigirLocal ? '<div class="acoes" style="margin-top:4px"><button class="btn sm verm" type="button" data-apagar-ent="' + esc(e.id) + '" data-n="' + (i + 1) + '">🗑 Apagar informação</button></div>' : '') + '</div>').join('')
       : '<p class="nota">Ainda não há informações acrescentadas.</p>') +
     '<div class="acoes"><button class="btn pri" type="button" id="d-ent">+ Acrescentar informação</button></div></div>';
   desenharMapaDet(s);
   $('#d-ent').onclick = abrirEntrada;
   v.querySelectorAll('[data-loc]').forEach(b => { b.onclick = () => abrirLocal(s.entradas.find(e => e.id === b.dataset.loc)); });
+  v.querySelectorAll('[data-apagar-ent]').forEach(b => { b.onclick = async () => {
+    if (!confirm('Apagar a informação acrescentada ' + b.dataset.n + '? Não pode ser desfeito. Fica registado quem apagou e o que foi apagado.')) return;
+    b.disabled = true;
+    try { await chamar('suspEntradaApagar', { id: s.id, entrada: b.dataset.apagarEnt }); toast('Informação apagada'); await abrirDetalhe(s.id); }
+    catch (er) { toast(er.message); b.disabled = false; }
+  }; });
   if ($('#d-editar')) $('#d-editar').onclick = () => { location.hash = '#editar/' + s.id; };
   if ($('#d-part')) $('#d-part').onclick = abrirPartilha;
   if ($('#d-apagar')) $('#d-apagar').onclick = async () => {
