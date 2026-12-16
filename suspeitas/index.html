@@ -90,6 +90,12 @@ text-align:center;letter-spacing:1px;pointer-events:none;padding-bottom:env(safe
   .proc{display:flex;gap:8px}.proc input{flex:1}
   .resgeo button{display:block;width:100%;text-align:left;margin-top:4px}
   #login-msg{display:none}
+  .simnao{display:flex;gap:8px;margin-top:4px}
+  .simnao button{flex:1}
+  .simnao button.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+  .eloc{background:#f3f6fb;border-radius:10px;padding:6px 10px;margin:6px 0;font-size:14px}
+  .eloc .acoes{margin-top:6px}
+  .locbox{border:1px solid var(--linha);border-radius:12px;padding:4px 10px 10px;margin-top:8px;background:#fafbfd}
 </style>
 </head>
 <body>
@@ -115,7 +121,17 @@ text-align:center;letter-spacing:1px;pointer-events:none;padding-bottom:env(safe
   <label for="e-txt">Nova informação</label><textarea id="e-txt" rows="4" placeholder="O que se observou, quando, quem…"></textarea>
   <div id="e-pes"></div><button class="btn sm" type="button" id="e-addp">+ Pessoa identificada</button>
   <div id="e-mat" style="margin-top:8px"></div><button class="btn sm" type="button" id="e-addm">+ Matrícula</button>
+  <label>Adicionar localização?</label>
+  <div class="simnao" id="e-locq"><button class="btn" type="button" data-v="sim">Sim</button><button class="btn on" type="button" data-v="nao">Não</button></div>
+  <div id="e-loc" class="locbox" hidden></div>
   <div class="acoes" style="justify-content:flex-end"><button class="btn" type="button" data-fechar>Cancelar</button><button class="btn pri" type="button" id="e-ok">Guardar</button></div>
+</div></div>
+
+<div class="modal" id="m-loc" hidden><div class="caixa" role="dialog" aria-modal="true">
+  <h3 style="margin:0">Localização da informação</h3>
+  <p class="nota" id="l-quem"></p>
+  <div id="l-loc" class="locbox"></div>
+  <div class="acoes" style="justify-content:flex-end"><button class="btn verm" type="button" id="l-tirar">Retirar localização</button><button class="btn" type="button" data-fechar>Cancelar</button><button class="btn pri" type="button" id="l-ok">Guardar</button></div>
 </div></div>
 
 <div class="modal" id="m-part" hidden><div class="caixa" role="dialog" aria-modal="true">
@@ -175,6 +191,51 @@ function mapaEm(id, lat, lng, editavel, aoMudar) {
   }
   setTimeout(() => m.invalidateSize(), 200);
   return m;
+}
+
+/* ---------------- localização de uma entrada (morada e/ou ponto no mapa) ---------------- */
+let _nLoc = 0;
+function editorLocal(caixa, ini) {
+  const k = 'lc' + (++_nLoc);
+  let ponto = ini && ini.lat != null ? { lat: ini.lat, lng: ini.lng } : null;
+  caixa.innerHTML = '<label for="' + k + 'm">Morada ou local</label>' +
+    '<div class="proc"><input id="' + k + 'm" maxlength="300" autocomplete="off" placeholder="Rua, n.º, localidade…"><button class="btn sm" type="button" id="' + k + 'p">Procurar</button></div>' +
+    '<div class="resgeo" id="' + k + 'r"></div>' +
+    '<label>Ponto no mapa <span style="font-weight:400">(toque no mapa para marcar; opcional se escreveu a morada)</span></label>' +
+    '<div class="mapa peq" id="' + k + 'map"></div><p class="nota" id="' + k + 't"></p>' +
+    '<button class="btn sm" type="button" id="' + k + 'x">Retirar o ponto</button>';
+  const $k = x => document.getElementById(k + x);
+  $k('m').value = ini && ini.local ? ini.local : '';
+  const txt = () => { $k('t').textContent = ponto ? 'Ponto: ' + ponto.lat.toFixed(5) + ', ' + ponto.lng.toFixed(5) : 'Sem ponto marcado.'; $k('x').hidden = !ponto; };
+  let mapa = mapaEm(k + 'map', ponto ? ponto.lat : null, ponto ? ponto.lng : null, true, ll => { ponto = { lat: ll.lat, lng: ll.lng }; txt(); });
+  if (mapa && !ponto && ATUAL && isFinite(ATUAL.lat)) mapa.setView([ATUAL.lat, ATUAL.lng], 15);
+  txt();
+  $k('x').onclick = () => { ponto = null; if (mapa) { const c = mapa.getCenter(), z = mapa.getZoom(); mapa.remove(); mapa = mapaEm(k + 'map', null, null, true, ll => { ponto = { lat: ll.lat, lng: ll.lng }; txt(); }); if (mapa) mapa.setView(c, z); } txt(); };
+  const procurar = async () => {
+    const t = $k('m').value.trim(); if (t.length < 3) return toast('Escreva a morada a procurar.');
+    try {
+      const r = (await chamar('geocodificar', { texto: t })).resultados;
+      $k('r').innerHTML = r.length ? r.map((x, i) => '<button class="btn sm" type="button" data-g="' + i + '">' + esc(x.morada) + '</button>').join('') : '<p class="nota">Sem resultados. Pode marcar o ponto no mapa.</p>';
+      $k('r').onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; const x = r[+b.dataset.g];
+        if (mapa) mapa._por(x.lat, x.lng); $k('m').value = x.morada; $k('r').innerHTML = ''; };
+    } catch (e) { toast(e.message); }
+  };
+  $k('p').onclick = procurar;
+  $k('m').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); procurar(); } });
+  return { ler: () => ({ local: $k('m').value.trim(), lat: ponto ? ponto.lat : '', lng: ponto ? ponto.lng : '' }) };
+}
+function direcoesEnt(e) {
+  const dest = e.lat != null ? e.lat + ',' + e.lng : encodeURIComponent(e.local);
+  return 'https://www.google.com/maps/dir/?api=1&destination=' + dest;
+}
+function locEntradaH(e) {
+  const tem = e.local || e.lat != null;
+  if (!tem) return e.podeCorrigirLocal ? '<div class="acoes" style="margin-top:4px"><button class="btn sm" type="button" data-loc="' + esc(e.id) + '">📍 Adicionar localização</button></div>' : '';
+  return '<div class="eloc">📍 ' + (e.local ? esc(e.local) : 'Ponto no mapa') +
+    (e.lat != null ? ' <span class="nota">(' + e.lat.toFixed(5) + ', ' + e.lng.toFixed(5) + ')</span>' : '') +
+    (e.localCorrigidoPor ? '<br><span class="nota">Localização corrigida por nº ' + esc(e.localCorrigidoPor) + ' em ' + esc(dh(e.localCorrigidoEm)) + '</span>' : '') +
+    '<div class="acoes"><a class="btn sm" target="_blank" rel="noopener" href="' + direcoesEnt(e) + '">🧭 Direções</a>' +
+    (e.podeCorrigirLocal ? '<button class="btn sm" type="button" data-loc="' + esc(e.id) + '">✎ Corrigir localização</button>' : '') + '</div></div>';
 }
 
 /* ---------------- alertas encontrados ---------------- */
@@ -266,11 +327,12 @@ async function abrirDetalhe(id) {
     (s.podeGerir ? '<button class="btn verm" type="button" id="d-apagar">Apagar</button>' : '') + '</div></div>' +
     '<div class="card"><h2>Informações acrescentadas (' + s.entradas.length + ')</h2>' +
     (s.entradas.length ? s.entradas.map(e => '<div class="ent"><div class="q">' + esc(dh(e.em)) + ' · ' + quem(e.numero, e.nome) + '</div>' +
-      (e.texto ? '<div class="tx">' + esc(e.texto) + '</div>' : '') + pessoasH(e.pessoas || []) + matsH(e.matriculas || []) + '</div>').join('')
+      (e.texto ? '<div class="tx">' + esc(e.texto) + '</div>' : '') + pessoasH(e.pessoas || []) + matsH(e.matriculas || []) + locEntradaH(e) + '</div>').join('')
       : '<p class="nota">Ainda não há informações acrescentadas.</p>') +
     '<div class="acoes"><button class="btn pri" type="button" id="d-ent">+ Acrescentar informação</button></div></div>';
   mapaEm('mapa-det', s.lat, s.lng, false);
   $('#d-ent').onclick = abrirEntrada;
+  v.querySelectorAll('[data-loc]').forEach(b => { b.onclick = () => abrirLocal(s.entradas.find(e => e.id === b.dataset.loc)); });
   if ($('#d-editar')) $('#d-editar').onclick = () => { location.hash = '#editar/' + s.id; };
   if ($('#d-part')) $('#d-part').onclick = abrirPartilha;
   if ($('#d-apagar')) $('#d-apagar').onclick = async () => {
@@ -280,17 +342,55 @@ async function abrirDetalhe(id) {
 }
 
 /* ---------------- acrescentar informação ---------------- */
+let LOC_ENT = null;
+function marcarSimNao(sim) {
+  $('#e-locq').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'sim') === sim));
+  $('#e-loc').hidden = !sim;
+  if (sim && !LOC_ENT) LOC_ENT = editorLocal($('#e-loc'), null);
+  if (!sim) { LOC_ENT = null; $('#e-loc').innerHTML = ''; }
+}
+$('#e-locq').onclick = e => { const b = e.target.closest('[data-v]'); if (b) marcarSimNao(b.dataset.v === 'sim'); };
 function abrirEntrada() {
   $('#e-txt').value = ''; $('#e-pes').innerHTML = ''; $('#e-mat').innerHTML = '';
-  $('#m-ent').hidden = false; setTimeout(() => $('#e-txt').focus(), 50);
+  $('#m-ent').hidden = false; marcarSimNao(false); setTimeout(() => $('#e-txt').focus(), 50);
 }
+let LOC_COR = null, ENT_COR = null;
+function abrirLocal(e) {
+  if (!e) return;
+  ENT_COR = e;
+  $('#l-quem').textContent = 'Informação de ' + (e.nome ? e.nome + ' (nº ' + e.numero + ')' : 'nº ' + e.numero) + ' em ' + dh(e.em) + '.';
+  $('#l-tirar').hidden = !(e.local || e.lat != null);
+  $('#m-loc').hidden = false;
+  LOC_COR = editorLocal($('#l-loc'), e);
+}
+async function gravarLocal(loc) {
+  try {
+    const r = await chamar('suspEntradaLocal', Object.assign({ id: ATUAL.id, entrada: ENT_COR.id }, loc));
+    $('#m-loc').hidden = true; toast(r.semAlteracoes ? 'Sem alterações' : 'Localização guardada'); await abrirDetalhe(ATUAL.id);
+  } catch (er) { toast(er.message); }
+}
+$('#l-ok').onclick = async () => {
+  const l = LOC_COR.ler();
+  if (!l.local && l.lat === '') return toast('Escreva a morada ou marque o ponto no mapa.');
+  const b = $('#l-ok'); b.disabled = true; await gravarLocal(Object.assign({ temLocal: true }, l)); b.disabled = false;
+};
+$('#l-tirar').onclick = async () => {
+  if (!confirm('Retirar a localização desta informação?')) return;
+  await gravarLocal({ temLocal: false });
+};
 ligarBlocos($('#e-pes')); ligarBlocos($('#e-mat'));
 $('#e-addp').onclick = () => $('#e-pes').insertAdjacentHTML('beforeend', blocoPessoa());
 $('#e-addm').onclick = () => $('#e-mat').insertAdjacentHTML('beforeend', blocoMat());
 $('#e-ok').onclick = async () => {
   const b = $('#e-ok'); b.disabled = true;
   try {
-    const r = await chamar('suspEntrada', { id: ATUAL.id, texto: $('#e-txt').value.trim(), pessoas: lerBlocos($('#e-pes'), '[data-p]'), matriculas: lerBlocos($('#e-mat'), '[data-m]') });
+    const d = { id: ATUAL.id, texto: $('#e-txt').value.trim(), pessoas: lerBlocos($('#e-pes'), '[data-p]'), matriculas: lerBlocos($('#e-mat'), '[data-m]') };
+    if (LOC_ENT) {
+      const l = LOC_ENT.ler();
+      if (!l.local && l.lat === '') { toast('Escreva a morada ou marque o ponto no mapa, ou escolha "Não".'); return; }
+      Object.assign(d, { temLocal: true }, l);
+    }
+    const r = await chamar('suspEntrada', d);
     $('#m-ent').hidden = true; toast('Informação acrescentada'); await abrirDetalhe(ATUAL.id); mostrarAlertas(r.alertas);
   } catch (e) { toast(e.message); } finally { b.disabled = false; }
 };
