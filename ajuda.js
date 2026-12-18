@@ -99,6 +99,14 @@ const AJUDA = {
     ['KM', 'Só algarismos. Os KM Finais não podem ser menores do que os KM Iniciais. A app mostra os quilómetros percorridos.'],
     ['Verificação de guias (Comando e Administrador)', 'No separador "Verificação de guias", escolha o dia: aparecem todos os serviços de patrulha desse dia, com a guia fechada (viaturas e KM) ou "Por fechar". Pode fechar ou editar qualquer uma.']
   ],
+  'Localização': [
+    ['O que é', 'Mapa com a posição, em tempo real, dos militares que ligaram a partilha da localização. Todos os utilizadores da TURNO veem o mapa. Cada ponto mostra o nº de ordem; ao tocar aparece o nome, o serviço de hoje e há quanto tempo foi atualizado. A linha tracejada é o percurso dos últimos 15 minutos visto enquanto tem a página aberta (não é guardado).'],
+    ['Partilhar a minha localização', 'Carregue em "📍 Mostrar a minha localização" e autorize a localização. A posição é enviada a cada 15 a 30 segundos. Para parar, carregue em "⏹ Deixar de mostrar": a sua posição é apagada logo. A partilha desliga-se sozinha ao fim de 12 horas.'],
+    ['Manter a TURNO aberta', 'Enquanto partilha, a TURNO mantém o ecrã ligado. A posição só é atualizada com a TURNO aberta nesta página: se bloquear o telemóvel ou mudar de aplicação, deixa de atualizar e, ao fim de 10 minutos sem atualizar, deixa de aparecer no mapa. Ao voltar à página, continua sozinha. Leve carregador: o GPS com o ecrã ligado gasta bastante bateria.'],
+    ['Modo bolso', 'Põe o ecrã todo preto para gastar menos bateria e evitar toques sem querer; a posição continua a ser enviada. Para sair, mantenha o dedo no ecrã cerca de 2 segundos.'],
+    ['Cores', 'Azul: a sua posição. Verde: atualizada há menos de 2 minutos. Cinzento: atualizada há mais de 2 minutos.'],
+    ['Dados guardados', 'Só fica guardada a última posição de quem está a partilhar, sem histórico de percursos. Ao desligar, a posição é apagada.']
+  ],
   'INFOCEST': [
     ['Ler o documento', 'Fotografe a frente e o verso do documento (no passaporte basta a página da fotografia). A app lê o código MRZ e preenche nome, data de nascimento, nacionalidade, n.º e tipo de documento. Filiação e morada preenchem-se à mão.'],
     ['Verificar', 'Os erros ficam a vermelho e os avisos a amarelo. Toque numa linha da lista para ir diretamente ao campo.'],
