@@ -115,8 +115,8 @@ const AJUDA = {
   'Alertas do Comando': [
     ['O que é', 'Mensagens urgentes do Comando para todos os militares. Quando o Comando envia um alerta, aparece a notificação "🔴 ALERTA" com o assunto. Ao tocar, abre o alerta com o texto completo e as fotografias.'],
     ['Faixa vermelha', 'Enquanto tiver um alerta por ler, aparece no topo do menu da TURNO uma faixa vermelha. Toque nela, leia o alerta e carregue em "Tomei conhecimento". Assim, mesmo quem não tem as notificações ativas vê o alerta.'],
-    ['Tomei conhecimento', 'Cada alerta tem o botão "Tomei conhecimento". O Comando e o Administrador veem quem já leu (com dia e hora) e quem ainda não leu.'],
-    ['Enviar um alerta (Comando e Administrador)', 'Carregue em "+ Novo alerta", escreva o Assunto (aparece na notificação) e o Texto, e junte até 3 fotografias se quiser. Antes de enviar, a TURNO pede confirmação: o alerta vai para todos os militares.'],
+    ['Tomei conhecimento', 'Cada alerta tem o botão "Tomei conhecimento". O Comando e o Administrador veem a quantos militares foi enviado, quem já leu (com dia e hora) e quem ainda não leu.'],
+    ['Enviar um alerta (Comando e Administrador)', 'Carregue em "+ Novo alerta", escreva o Assunto (aparece na notificação) e o Texto, e junte até 3 fotografias se quiser. Em "Enviar a", o interruptor "Todos" liga ou desliga todos de uma vez e cada militar tem o seu interruptor (com pesquisa por nome ou número); ao abrir estão todos ligados. Os Administradores recebem sempre. Quem estiver desligado não recebe o alerta nem o vê no histórico. Antes de enviar, a TURNO pede confirmação com o número de militares.'],
     ['5 dias', 'Os alertas ficam no histórico durante 5 dias e depois são apagados para sempre, com as fotografias. O Comando e o Administrador podem apagar um alerta antes disso (por exemplo, enviado por engano).'],
     ['Notificação no telemóvel', 'Só recebe a notificação quem ativou as notificações na TURNO. No Android e no computador o alerta fica no ecrã até ser tocado e vibra mais tempo; no iPhone aparece como as outras notificações. A cor da notificação é decidida pelo telemóvel.']
   ],
