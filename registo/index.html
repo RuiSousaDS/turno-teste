@@ -193,7 +193,7 @@ text-align:center;letter-spacing:1px;pointer-events:none;padding-bottom:env(safe
       <div><button class="btn pri" type="button" id="h-ver">Ver</button></div>
     </div>
     <label class="r" for="h-pesq">Procurar</label>
-    <input type="text" id="h-pesq" placeholder="🔍 Militar, nº do auto, nome do infrator…" autocomplete="off">
+    <input type="text" id="h-pesq" placeholder="🔍 Militar, nº mecanográfico, nº do auto, infrator…" autocomplete="off">
     <p class="nota">Guarda o ano atual e o ano anterior. Só o Comando e o Administrador alteram ou eliminam (com motivo, que fica registado).</p>
   </div>
   <div class="card" id="h-tot-c" hidden><h2 id="h-tot-t">Totais</h2><div class="totais" id="h-tot"></div>
@@ -695,6 +695,9 @@ $('#h-ver').onclick = verHist;
 $('#h-pesq').addEventListener('input', () => HIST && desenharHist());
 function histFiltrados() {
   const q = norm($('#h-pesq').value).trim(); if (!q) return HIST.autos;
+  // nº mecanográfico completo: só os autos desse militar
+  const qd = q.replace(/\s/g, '').replace(/^0+(?=\d)/, '');
+  if (/^\d+$/.test(qd)) { const m = HIST.autos.filter(a => String(a.por).replace(/^0+(?=\d)/, '') === qd); if (m.length) return m; }
   return HIST.autos.filter(a => norm([a.porNome, a.porOrdem, a.auto, soDig(a.auto), a.nome, a.autuante, a.doc, fmtDia(a.dia)].join(' ')).includes(q));
 }
 function totais(l) {
