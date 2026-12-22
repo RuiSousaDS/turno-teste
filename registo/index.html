@@ -258,6 +258,9 @@ function quando(iso) {
 }
 
 /* ---------- arranque ---------- */
+const ORDEM_NOME = {};
+const nomeOrdem = o => ORDEM_NOME[o] || '';
+const autuanteTxt = o => 'nº ordem ' + o + (ORDEM_NOME[o] ? ' · ' + ORDEM_NOME[o] : '');
 let INI = null, VER = { dia: '', por: '' }, AUTOS = [], MODELO = null;
 async function iniciar() {
   try { INI = await chamar('raInicio'); }
@@ -274,6 +277,7 @@ async function iniciar() {
     $('#h-mes').value = String(Number(INI.hoje.slice(5, 7)));
   }
   if (INI.gestor) $('#l-todos-b').hidden = false;
+  INI.ordens.forEach(o => { ORDEM_NOME[o.ordem] = o.nome; });
   abrirModelo(INI.hoje, '');
   carregarLista();
   if (location.hash === '#historico' && INI.podeHist) mudarAba('hist');
@@ -695,15 +699,19 @@ $('#h-ver').onclick = verHist;
 $('#h-pesq').addEventListener('input', () => HIST && desenharHist());
 function histFiltrados() {
   const q = norm($('#h-pesq').value).trim(); if (!q) return HIST.autos;
-  // nº mecanográfico completo: só os autos desse militar
+  // nº mecanográfico completo ou nº de ordem: os autos em que esse militar é o autuante
   const qd = q.replace(/\s/g, '').replace(/^0+(?=\d)/, '');
-  if (/^\d+$/.test(qd)) { const m = HIST.autos.filter(a => String(a.por).replace(/^0+(?=\d)/, '') === qd); if (m.length) return m; }
-  return HIST.autos.filter(a => norm([a.porNome, a.porOrdem, a.auto, soDig(a.auto), a.nome, a.autuante, a.doc, fmtDia(a.dia)].join(' ')).includes(q));
+  if (/^\d+$/.test(qd)) {
+    const ordem = (HIST.mec || {})[qd] || (ORDEM_NOME[qd] || HIST.autos.some(a => a.autuante === qd) ? qd : '');
+    if (ordem) return HIST.autos.filter(a => String(a.autuante) === String(ordem));
+  }
+  const soNum = /^\d+$/.test(qd);   // número incompleto: procura só no nº do auto, na data e no doc.
+  return HIST.autos.filter(a => norm((soNum ? [a.auto, soDig(a.auto), a.doc, fmtDia(a.dia)] : [nomeOrdem(a.autuante), a.porNome, a.auto, soDig(a.auto), a.nome, a.doc, fmtDia(a.dia)]).join(' ')).includes(q));
 }
 function totais(l) {
   const at = l.filter(a => !a.eliminado), cont = k => at.filter(a => (a.leg || []).includes(k)).length;
   const din = at.reduce((s, a) => s + (Number(a.din) || 0), 0), porMil = {};
-  at.forEach(a => { const k = (a.porOrdem ? a.porOrdem + ' — ' : '') + (a.porNome || 'nº ' + a.por); porMil[k] = (porMil[k] || 0) + 1; });
+  at.forEach(a => { const k = a.autuante + (nomeOrdem(a.autuante) ? ' — ' + nomeOrdem(a.autuante) : ''); porMil[k] = (porMil[k] || 0) + 1; });
   return { n: at.length, elim: l.length - at.length, din, comDin: at.filter(a => Number(a.din) > 0).length,
     grupos: GRUPOS.map(g => ({ nome: g.nome, ops: g.ops.map(([k]) => [ROT_CURTO[k], cont(k)]).filter(x => x[1]) })), porMil };
 }
@@ -713,7 +721,7 @@ function desenharHist() {
   $('#h-tot').innerHTML = '<div class="tot"><b>Autos elaborados</b><span class="g">' + T.n + '</span>' + (T.elim ? '<br><small>+ ' + T.elim + ' eliminado(s)</small>' : '') + '</div>' +
     '<div class="tot"><b>Dinheiro em anexo</b><span class="g">' + esc(fmtDin(T.din) || '0,00 €') + '</span><br><small>' + T.comDin + ' auto(s) com dinheiro</small></div>' +
     T.grupos.map(g => '<div class="tot"><b>' + esc(g.nome) + '</b>' + (g.ops.map(o => esc(o[0]) + ': <b>' + o[1] + '</b>').join('<br>') || '—') + '</div>').join('') +
-    '<div class="tot"><b>Por militar</b>' + (Object.keys(T.porMil).sort((a, b) => a.localeCompare(b, 'pt', { numeric: true })).map(k => esc(k) + ': <b>' + T.porMil[k] + '</b>').join('<br>') || '—') + '</div>';
+    '<div class="tot"><b>Por militar (autuante)</b>' + (Object.keys(T.porMil).sort((a, b) => a.localeCompare(b, 'pt', { numeric: true })).map(k => esc(k) + ': <b>' + T.porMil[k] + '</b>').join('<br>') || '—') + '</div>';
   $('#h-tot-c').hidden = false;
   $('#h-lista').innerHTML = l.length ? l.map(htmlHist).join('') : '<p class="vazio claro">Não há autos em ' + esc(mesTxt) + '.</p>';
 }
@@ -724,10 +732,11 @@ function htmlHist(a) {
   return '<div class="hl' + (a.eliminado ? ' elim' : '') + '"><div class="l1"><span><span class="n">' + esc(a.auto) + '</span> ' +
     (a.eliminado ? '<span class="tag verm">ELIMINADO</span>' : '') + (a.alteracoes && a.alteracoes.length && !a.eliminado ? '<span class="tag amar">Alterado</span>' : '') + '</span>' +
     '<span><b>' + esc(fmtDia(a.dia)) + '</b></span></div>' +
-    '<dl><dt>Militar</dt><dd>' + esc((a.porOrdem ? 'nº ordem ' + a.porOrdem + ' · ' : '') + (a.porNome || 'nº ' + a.por)) + '</dd>' +
+    '<dl><dt>Autuante</dt><dd><b>' + esc(autuanteTxt(a.autuante)) + '</b></dd>' +
+    '<dt>Registado por</dt><dd>' + esc((a.porOrdem ? 'nº ordem ' + a.porOrdem + ' · ' : '') + (a.porNome || 'nº ' + a.por)) + '</dd>' +
     '<dt>Legislação</dt><dd>' + esc(leg || '—') + '</dd>' + (a.doc ? '<dt>Doc. em anexo</dt><dd>' + esc(a.doc) + '</dd>' : '') +
     (a.din ? '<dt>Dinheiro</dt><dd>' + esc(fmtDin(a.din)) + '</dd>' : '') + '<dt>Infractor</dt><dd>' + esc(a.nome || '—') + '</dd>' +
-    '<dt>Nº autuante</dt><dd>' + esc(a.autuante) + '</dd><dt>Registado</dt><dd>' + quando(a.em) + '</dd></dl>' +
+    '<dt>Registado em</dt><dd>' + quando(a.em) + '</dd></dl>' +
     (alts ? '<div class="alts">' + alts + '</div>' : '') +
     (HIST.gestor && !a.eliminado ? '<div class="acoes"><button class="btn peq" type="button" data-halt="' + esc(a.id) + '">Alterar</button><button class="btn peq apagar" type="button" data-hapg="' + esc(a.id) + '">Eliminar</button></div>' : '') + '</div>';
 }
@@ -741,11 +750,11 @@ async function pdfListagem() {
   const l = histFiltrados(), T = totais(l), mesTxt = MESES[HIST.mes - 1] + ' de ' + HIST.ano;
   const D = await novoPdf('Relação de Autos de Contraordenação — ' + mesTxt), { rgb } = PDFLib;
   const W = 841.89, H = 595.28, mx = 10 * MM;
-  const cols = [['Data', 17], ['Nº ordem', 15], ['Militar', 36], ['Nº do auto', 24], ['Diploma', 17], ['Gravidade', 18], ['Matéria', 30], ['Doc. anexo', 22], ['Dinheiro', 17], ['Nome infractor', 0], ['Autuante', 15], ['Observações', 40]];
+  const cols = [['Data', 17], ['Nº ordem', 15], ['Militar (autuante)', 38], ['Nº do auto', 24], ['Diploma', 17], ['Gravidade', 18], ['Matéria', 30], ['Doc. anexo', 22], ['Dinheiro', 17], ['Nome infractor', 0], ['Observações', 44]];
   const fixo = cols.reduce((s, c) => s + c[1], 0); cols[9][1] = (W - 2 * mx) / MM - fixo;
   const linhaDe = a => { const g = i => (a.leg || []).filter(k => grupoDe(k) === i).map(k => ROT_CURTO[k]).join(', ');
     const ob = a.eliminado ? 'ELIMINADO: ' + ((a.alteracoes || []).filter(h => h.tipo === 'eliminou').slice(-1)[0] || {}).motivo : (a.alteracoes && a.alteracoes.length ? 'Alterado (' + a.alteracoes.length + 'x)' : '');
-    return [fmtDia(a.dia), a.porOrdem || '', a.porNome || 'nº ' + a.por, a.auto, g(0), g(1), g(2), a.doc || '', fmtDin(a.din), a.nome || '', a.autuante, ob || '']; };
+    return [fmtDia(a.dia), a.autuante || '', nomeOrdem(a.autuante), a.auto, g(0), g(1), g(2), a.doc || '', fmtDin(a.din), a.nome || '', ob || '']; };
   let pg = null, y = 0, pag = 0; const hl = 6.2 * MM;
   const novaPag = () => {
     pg = D.pdf.addPage([W, H]); pag++;
@@ -771,7 +780,7 @@ async function pdfListagem() {
   // totais
   const blocos = [['Autos elaborados: ' + T.n + (T.elim ? ' (+ ' + T.elim + ' eliminado(s))' : ''), 'Dinheiro em anexo: ' + (fmtDin(T.din) || '0,00 €') + ' (' + T.comDin + ' auto(s))']]
     .concat(T.grupos.map(g => [g.nome + ':'].concat(g.ops.length ? g.ops.map(o => '  ' + o[0] + ': ' + o[1]) : ['  —'])),
-      [['Por militar:'].concat(Object.keys(T.porMil).sort((a, b) => a.localeCompare(b, 'pt', { numeric: true })).map(k => '  ' + k + ': ' + T.porMil[k]))]);
+      [['Por militar (autuante):'].concat(Object.keys(T.porMil).sort((a, b) => a.localeCompare(b, 'pt', { numeric: true })).map(k => '  ' + k + ': ' + T.porMil[k]))]);
   const altura = Math.max(...blocos.map(b => b.length)) * 4.2 * MM + 10 * MM;
   if (y - altura < 12 * MM) { novaPag(); }
   y -= 7 * MM; pg.drawText('TOTAIS', { x: mx, y, size: 10, font: D.B }); y -= 5 * MM;
