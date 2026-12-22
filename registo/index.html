@@ -618,6 +618,37 @@ function textoMulti(pg, f, txt, x, y, larg, alt, tam) {
   const lh = tam * 1.15, y0 = y + alt / 2 + (ls.length - 1) * lh / 2 - tam * 0.35;
   ls.forEach((l, i) => pg.drawText(l, { x: x + (larg - f.widthOfTextAtSize(l, tam)) / 2, y: y0 - i * lh, size: tam, font: f }));
 }
+/* Doc. em anexo no PDF: tudo dentro do quadrado — 1 linha; senão 2 linhas (uma palavra por cima, outra por baixo);
+   senão palavras abreviadas (Carta / Cond., Certif. / Matric.); por fim 3 linhas e letra mais pequena. */
+const ABREV = { conducao: 'Cond.', certificado: 'Certif.', matricula: 'Matric.', identificacao: 'Ident.', documento: 'Doc.', titulo: 'Tít.',
+  residencia: 'Resid.', inspecao: 'Insp.', periodica: 'Period.', apolice: 'Apól.', passaporte: 'Passap.', autorizacao: 'Autoriz.',
+  cidadao: 'Cid.', registo: 'Reg.', propriedade: 'Propr.', licenca: 'Lic.', internacional: 'Intern.', seguro: 'Seg.', veiculo: 'Veíc.',
+  provisoria: 'Prov.', temporaria: 'Temp.', comprovativo: 'Comprov.', declaracao: 'Decl.', estrangeira: 'Estr.', estrangeiro: 'Estr.' };
+const abreviar = w => ABREV[norm(w)] || (w.length > 8 && !/\d/.test(w) ? w.slice(0, 6) + '.' : w);
+function linhasEquilibradas(f, pal, n, tam) {
+  // divide as palavras por n linhas, a mais larga o mais estreita possível
+  if (n <= 1 || pal.length <= 1) return [pal.join(' ')];
+  let melhor = null;
+  const rec = (resto, k, acc) => {
+    if (k === 1) { const l = acc.concat([resto.join(' ')]); const w = Math.max(...l.map(s => f.widthOfTextAtSize(s, tam))); if (!melhor || w < melhor.w) melhor = { l, w }; return; }
+    for (let i = 1; i <= resto.length - k + 1; i++) rec(resto.slice(i), k - 1, acc.concat([resto.slice(0, i).join(' ')]));
+  };
+  rec(pal, Math.min(n, pal.length), []); return melhor.l;
+}
+function docCelula(pg, f, texto, x, y, larg, alt) {
+  texto = seguro(f, String(texto).replace(/\s+/g, ' ').trim());
+  const todas = texto.split(' '), pal = todas.length > 1 ? todas.filter(w => !/^(de|da|do|das|dos|e)$/i.test(w)) : todas;
+  const ab = pal.map(abreviar);
+  const cabe = (ls, tam) => ls.length * tam * 1.12 <= alt - 2 && Math.max(...ls.map(s => f.widthOfTextAtSize(s, tam))) <= larg - 2.4;
+  const tentativas = [[[texto], 7.5, 5.6], [pal, 7, 5.6, 2], [ab, 7, 4.4, 2], [ab, 6, 3.4, 3], [ab, 6, 2, 4]];
+  let ls = [texto], tam = 2;
+  fora: for (const [pp, max, min, n] of tentativas) {
+    for (let s = max; s >= min; s -= 0.2) { const l = n ? linhasEquilibradas(f, pp, n, s) : pp; if (cabe(l, s)) { ls = l; tam = s; break fora; } }
+  }
+  if (!cabe(ls, tam)) { ls = linhasEquilibradas(f, ab, 3, 2); while (tam > 1.5 && !cabe(ls, tam)) tam -= 0.1; }
+  const lh = tam * 1.12, y0 = y + alt / 2 + (ls.length - 1) * lh / 2 - tam * 0.35;
+  ls.forEach((s, i) => pg.drawText(s, { x: x + (larg - f.widthOfTextAtSize(s, tam)) / 2, y: y0 - i * lh, size: tam, font: f }));
+}
 async function pdfModeloB() {
   if (!AUTOS.length && !(await caixa('Modelo B sem autos', '<p>Este Modelo B não tem autos. Quer o impresso em branco com a data?</p>', 'Gerar'))) return;
   const D = await novoPdf('Modelo B — ' + fmtDia(VER.dia)), { rgb } = PDFLib;
@@ -657,7 +688,8 @@ async function pdfModeloB() {
       const esc2 = (k, t, f) => { if (!t) return; const i = idx[k]; centro(pg, f || D.F, t, xs[i], ym, xs[i + 1] - xs[i], 8.5); };
       esc2('AUTO', a.auto);
       (a.leg || []).forEach(k => { if (idx[k] != null) esc2(k, 'X', D.B); });
-      esc2('DOC', a.doc); esc2('DIN', fmtDin(a.din)); esc2('NOME', a.nome); esc2('AUTUANTE', a.autuante);
+      if (a.doc) { const i = idx.DOC; docCelula(pg, D.F, a.doc, xs[i], ycab - (j + 1) * hl, xs[i + 1] - xs[i], hl); }
+      esc2('DIN', fmtDin(a.din)); esc2('NOME', a.nome); esc2('AUTUANTE', a.autuante);
     });
     let yn = base - 5.5 * MM;
     const mista = (partes, yy) => { let x = mx; partes.forEach(([t, f, sub]) => { const w = f.widthOfTextAtSize(t, 9); pg.drawText(t, { x, y: yy, size: 9, font: f }); if (sub) ln(x, yy - 1.2, x + w, yy - 1.2, 0.5); x += w; }); };
